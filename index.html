@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lemon Start</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  
+  <!-- Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#8B5CF6',
+            neutral: '#F3F4F6',
+            success: '#10B981',
+            premium: '#F59E0B'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .glass {
+        @apply bg-white/10 backdrop-blur-lg border border-white/20 shadow-lg transition-all duration-300;
+      }
+      .glass-dark {
+        @apply bg-black/30 backdrop-blur-lg border border-black/20 shadow-lg transition-all duration-300;
+      }
+      .glass-hover {
+        @apply hover:bg-white/20 hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300;
+      }
+      .glass-dark-hover {
+        @apply hover:bg-black/40 hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      }
+      .wallpaper-overlay {
+        background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.3));
+      }
+      .wallpaper-overlay-dark {
+        background: linear-gradient(to bottom, rgba(0,0,0,0.3), rgba(0,0,0,0.6));
+      }
+      .engine-transition {
+        @apply transition-all duration-300 ease-in-out;
+      }
+      .scale-in {
+        animation: scaleIn 0.3s ease-out forwards;
+      }
+      .slide-in {
+        animation: slideIn 0.4s ease-out forwards;
+      }
+      .slide-out {
+        animation: slideOut 0.4s ease-in forwards;
+      }
+      .fade-in {
+        animation: fadeIn 0.3s ease-out forwards;
+      }
+      .modal-scale-in {
+        animation: modalScaleIn 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+      }
+      .modal-scale-out {
+        animation: modalScaleOut 0.3s ease-in forwards;
+      }
+      .modal-backdrop {
+        @apply fixed inset-0 bg-black/60 backdrop-blur-md transition-opacity duration-300;
+      }
+      .qr-code {
+        @apply rounded-xl overflow-hidden shadow-lg;
+      }
+      .topmost {
+        z-index: 100 !important;
+      }
+      .glass-scrollbar::-webkit-scrollbar {
+        width: 8px;
+      }
+      .glass-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+      }
+      .glass-scrollbar::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 4px;
+      }
+      .glass-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.5);
+      }
+      .disabled-feature {
+        @apply opacity-50 pointer-events-none;
+      }
+      .premium-badge {
+        @apply bg-premium text-white text-xs px-2 py-1 rounded-full ml-2;
+      }
+      .site-icon {
+        @apply w-12 h-12 rounded-full bg-white/10 flex items-center justify-center overflow-hidden;
+      }
+    }
+
+    @keyframes scaleIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    @keyframes slideOut {
+      from { transform: translateY(0); opacity: 1; }
+      to { transform: translateY(100%); opacity: 0; }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes modalScaleIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    
+    @keyframes modalScaleOut {
+      from { transform: scale(1); opacity: 1; }
+      to { transform: scale(0.9); opacity: 0; }
+    }
+    
+    /* 自定义滑块样式 - 玻璃UI */
+    input[type="range"] {
+      -webkit-appearance: none;
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      outline: none;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 3px 15px rgba(0, 0, 0, 0.4);
+    }
+    
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      border: none;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    input[type="range"]::-moz-range-thumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 3px 15px rgba(0, 0, 0, 0.4);
+    }
+    
+    /* 窗口层级管理 */
+    #search-container {
+      z-index: 20 !important;
+    }
+    .modal-container {
+      z-index: 50;
+    }
+    #message-toast {
+      z-index: 9999 !important;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen font-sans text-white overflow-x-hidden transition-colors duration-300">
+  <!-- 壁纸容器 -->
+  <div id="wallpaper-container" class="fixed inset-0 z-0">
+    <div id="wallpaper-overlay" class="wallpaper-overlay absolute inset-0 z-10"></div>
+    <img id="wallpaper" src="https://picsum.photos/id/1048/1920/1080" alt="壁纸" class="w-full h-full object-cover transition-opacity duration-1000">
+  </div>
+  
+  <!-- 主内容 -->
+  <main class="relative z-20 container mx-auto px-4 py-10 md:py-20 flex flex-col items-center min-h-screen">
+    <!-- 顶部控制区 -->
+    <div class="w-full flex justify-end mb-6">
+      <button id="settings-btn" class="glass p-2 rounded-full glass-hover">
+        <i class="fa fa-cog"></i>
+      </button>
+    </div>
+    
+    <!-- 标题 -->
+    <div class="mb-8 text-center">
+      <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold mb-2 text-shadow tracking-tight">Lemon Start</h1>
+      <p class="text-white/80 text-lg max-w-md mx-auto">柠檬水起始页</p>
+    </div>
+    
+    <!-- 搜索区域 - 永远置于底部 -->
+    <div id="search-container" class="w-full max-w-2xl w-full mb-10 relative">
+      <!-- 搜索引擎选择 -->
+      <div class="glass rounded-t-xl px-4 py-3 flex items-center justify-between mb-px glass-hover">
+        <div class="flex items-center gap-2 text-sm">
+          <i class="fa fa-search text-white/70"></i>
+          <span>搜索引擎</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap" id="engine-container">
+          <button class="search-engine-btn engine-transition px-3 py-1.5 rounded-full text-sm flex items-center gap-1.5 bg-white/20" data-engine="baidu">
+            <svg width="16" height="16" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
+              <path d="M911.985 511.99c0 287.093-112.902 400.025-399.995 400.025-287.063 0-399.995-112.932-399.995-400.025 0-287.063 112.932-399.995 400.025-399.995 287.063 0 399.965 112.932 399.965 400.025z" fill="#F2F2F2"></path>
+              <path d="M518.259 436.322c-57.207 0-80.882 18.807-100.233 54.304-19.352 35.528-28.695 48.287-45.899 70.088-34.409 43.63-61.259 40.819-61.259 111.027 0.908 55.574 53.398 82.999 106.039 82.817 26.305-0.09 52.671-7.075 72.658-20.893 22.828-11.4 34.378-10.885 57.206-0.212 20.5 13.848 47.834 20.924 75.168 21.105 54.667 0.363 109.334-26.91 109.334-82.847 0-65.613-33.562-63.194-69.241-108.125-17.84-22.465-27.303-35.92-46.261-72.022-18.989-36.072-41.817-55.242-97.512-55.242z m-29.088-90.255c0 42.315-23.608 76.618-52.732 76.618-29.11-0.024-52.701-34.32-52.701-76.618 0-42.298 23.59-76.594 52.701-76.619 29.124 0 52.732 34.304 52.732 76.619zM367.682 473.3c-0.012 37.878-23.618 68.576-52.732 68.576-29.102-0.022-52.689-30.713-52.701-68.576 0-37.875 23.59-68.584 52.701-68.606 29.123 0 52.732 30.716 52.732 68.606z m277-127.234c0 42.315-23.609 76.618-52.732 76.618-29.11-0.024-52.701-34.32-52.701-76.618 0-42.298 23.59-76.594 52.701-76.619 29.123 0 52.732 34.304 52.732 76.619zM761.732 473.3c-0.014 37.878-23.619 68.576-52.733 68.576-29.102-0.022-52.689-30.713-52.701-68.576 0-37.875 23.59-68.584 52.701-68.606 29.123 0 52.732 30.716 52.732 68.606z" fill="#0066FF"></path>
+              <path d="M465.746 531.25l-0.363 14.786-0.967 45.143h-27.938a55.302 55.302 0 0 0-39.459 16.448c-16.216 15.97-20.992 40.245-12.034 61.168a56.179 56.179 0 0 0 51.493 34.227h55.664l1.33-82.212h0.243v-14.513l1.3-59.596 0.302-14.816z m-29.268 89.56h27.363l-0.846 52.58h-26.517c-14.585 0.137-26.442-11.72-26.306-26.305-0.05-14.549 11.757-26.356 26.306-26.305z m85.097-14.876c0.078 13.778 0.239 27.556 0.484 41.333l0.181 5.956c0.06 1.603-0.363 1.028 0.484 5.14a55.665 55.665 0 0 0 15.239 28.271c10.099 10.1 24.189 16.388 39.519 16.388h49.347V591.148h-29.631v82.213h-19.716a26.003 26.003 0 0 1-24.19-16.056 25.973 25.973 0 0 1-1.572-4.928c0.726 3.447 0.182 0.907 0.121-0.424-0.189-7.155-0.33-14.31-0.423-21.467-0.151-11.58-0.212-23.645-0.212-24.582v-14.816h-29.631z" fill="#F9F9F9"></path>
+            </svg>
+            <span>百度</span>
+          </button>
+          <button class="search-engine-btn engine-transition px-3 py-1.5 rounded-full text-sm flex items-center gap-1.5" data-engine="bing">
+            <img src="https://www.bing.com/favicon.ico" alt="必应" class="w-4 h-4" onerror="this.src='https://picsum.photos/32/32?random=2'">
+            <span>必应</span>
+          </button>
+          <button class="search-engine-btn engine-transition px-3 py-1.5 rounded-full text-sm flex items-center gap-1.5" data-engine="google">
+            <svg width="16" height="16" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
+              <path d="M80.0256 237.056C170.9056 94.5152 330.4448 0 512 0c198.0928 0 369.92 112.4864 455.0656 277.0944H512c-105.3696 0-194.5088 69.376-224.3072 164.9152L80.0256 237.056z m0 0" fill="#DD5044"></path>
+              <path d="M490.5984 1023.5392l0.5632-1.1776-0.6656 1.1776-0.6656-0.0512 73.6256-282.2656c105.0112-23.4496 183.4496-117.1968 183.4496-229.2736 0-129.5872-104.9088-234.6496-234.4448-234.9056h454.5536c36.4032 70.3488 56.9344 150.2208 56.9344 234.9056 0 282.7776-229.2224 512-512 512-7.1168 0.0512-14.2336-0.1024-21.3504-0.4096z m0 0" fill="#FFCD41"></path>
+              <path d="M487.168 1023.3856C215.9616 1010.432 0 786.432 0 512c0-84.48 20.4288-164.1472 56.6784-234.3424l20.5312-36.096c0.9216-1.4848 1.8432-2.9696 2.816-4.4544l207.6672 204.9536a234.22464 234.22464 0 0 0-10.5984 69.9904c0 129.7408 105.1648 234.9056 234.9056 234.9056 17.664 0 34.8672-1.9456 51.456-5.632L492.6464 1012.8896l-3.0208 8.704-2.4576 1.792z m0 0" fill="#17A05D"></path>
+              <path d="M490.496 1023.5392l-0.6656-0.0512 73.5744-282.112c64.768-14.336 119.5008-55.3984 152.0128-111.0016l1.536 0.8704-226.4576 392.2944zM80.4352 237.1584l0.0512-0.0512 207.6672 204.9536a234.22464 234.22464 0 0 0-10.5984 69.9904c0 43.1616 11.6736 83.6096 31.9488 118.3744l-1.536 0.8704-227.5328-394.1376z m887.0912 39.936l0.0512 0.1024-280.832 77.2608c-43.008-47.5136-105.1136-77.3632-174.2336-77.3632h455.0144z m0 0"></path>
+              <path d="M277.0944 512c0 129.7408 105.1648 234.9056 234.9056 234.9056s234.9056-105.1648 234.9056-234.9056-105.1648-234.9056-234.9056-234.9056S277.0944 382.2592 277.0944 512z m0 0" fill="#FFFFFF"></path>
+              <path d="M325.2736 512c0 103.1168 83.6096 186.7264 186.7264 186.7264s186.7264-83.6096 186.7264-186.7264-83.6096-186.7264-186.7264-186.7264S325.2736 408.8832 325.2736 512z m0 0" fill="#4A8AF4"></path>
+            </svg>
+            <span>谷歌</span>
+          </button>
+          <button class="search-engine-btn engine-transition px-3 py-1.5 rounded-full text-sm flex items-center gap-1.5" data-engine="yandex">
+            <img src="https://www.yandex.com/favicon.ico" alt="Yandex" class="w-4 h-4" onerror="this.src='https://picsum.photos/32/32?random=4'">
+            <span>Yandex</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- 搜索框 -->
+      <div class="glass rounded-b-xl p-4 glass-hover">
+        <form id="search-form" class="flex items-center gap-3">
+          <input 
+            type="text" 
+            id="search-input" 
+            placeholder="输入搜索内容..." 
+            class="flex-1 bg-transparent border-none outline-none placeholder-white/50 text-lg"
+            autocomplete="off"
+          >
+          <button type="submit" class="p-2.5 rounded-full glass glass-hover">
+            <i class="fa fa-search"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+    
+    <!-- 常用网站区域 -->
+    <div class="w-full max-w-4xl">
+      <div class="flex justify-between items-center mb-4 px-2">
+        <h2 class="text-xl font-semibold text-shadow">常用网站</h2>
+        <div class="flex gap-2">
+          <button id="add-site-btn" class="glass p-2 rounded-full glass-hover text-sm">
+            <i class="fa fa-plus"></i>
+          </button>
+          <button id="add-folder-btn" class="glass p-2 rounded-full glass-hover text-sm">
+            <i class="fa fa-folder-open"></i>
+          </button>
+        </div>
+      </div>
+      
+      <div id="sites-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <!-- 常用网站会通过JS动态生成 -->
+      </div>
+    </div>
+  </main>
+  
+  <!-- 底部信息 -->
+  <footer class="relative z-20 text-center text-white/60 text-sm py-4 mt-auto">
+    <p>简约透明 · 快速搜索</p>
+  </footer>
+  
+  <!-- 模态框背景 - 统一的背景处理 -->
+  <div id="modal-backdrop" class="modal-backdrop opacity-0 pointer-events-none z-40"></div>
+  
+  <!-- 设置面板 -->
+  <div id="settings-panel" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 modal-container">
+    <div class="glass rounded-2xl p-6 w-full max-w-2xl max-h-[85vh] overflow-y-auto modal-scale-in glass-scrollbar" id="settings-content">
+      <!-- 面板标题和关闭按钮 -->
+      <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold">设置</h2>
+        <button id="close-settings" class="glass p-2 rounded-full glass-hover">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <!-- 壁纸设置 -->
+      <div class="mb-8">
+        <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <i class="fa fa-image"></i>
+          <span>壁纸设置</span>
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <button id="upload-wallpaper-btn" class="glass p-3 rounded-xl glass-hover flex items-center gap-3">
+            <i class="fa fa-upload text-lg"></i>
+            <span>更换壁纸</span>
+          </button>
+          <button id="reset-wallpaper-btn" class="glass p-3 rounded-xl glass-hover flex items-center gap-3">
+            <i class="fa fa-refresh text-lg"></i>
+            <span>重置壁纸</span>
+          </button>
+          <input type="file" id="wallpaper-upload" accept="image/*" class="hidden">
+        </div>
+      </div>
+      
+      <!-- 外观设置 -->
+      <div class="mb-8">
+        <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <i class="fa fa-paint-brush"></i>
+          <span>外观设置</span>
+        </h3>
+        <div class="space-y-4">
+          <div class="glass p-3 rounded-xl glass-hover">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span>深色模式</span>
+              <div class="relative w-10 h-5 rounded-full bg-white/20">
+                <div id="dark-mode-toggle" class="absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white transition-all duration-300"></div>
+              </div>
+            </label>
+          </div>
+          
+          <div class="glass p-3 rounded-xl">
+            <label class="block mb-2">玻璃效果强度</label>
+            <input type="range" id="blur-intensity" min="5" max="20" step="1" value="10" 
+                  class="w-full h-2 bg-white/20 rounded-full appearance-none cursor-pointer">
+            <div class="flex justify-between text-xs mt-1 text-white/70">
+              <span>弱</span>
+              <span>强</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 安全设置 -->
+      <div class="mb-8">
+        <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <i class="fa fa-lock"></i>
+          <span>安全设置 <span class="premium-badge">会员</span></span>
+        </h3>
+        <div id="security-settings-container">
+          <!-- 安全设置内容会通过JS动态生成 -->
+        </div>
+        <p class="text-xs text-white/60 mt-2">如忘记二级密码，请将本页面下方的序列号截图发给客服协助重置密码。</p>
+      </div>
+      
+      <!-- 联系客服 -->
+      <div class="mb-8">
+        <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <i class="fa fa-headphones"></i>
+          <span>联系客服</span>
+        </h3>
+        <div class="glass p-4 rounded-xl">
+          <a href="https://work.weixin.qq.com/u/vcaa36e3f0331368ca?src=4001" target="_blank" class="bg-primary hover:bg-primary/90 p-3 rounded-lg transition-all flex items-center justify-center gap-2">
+            <i class="fa fa-comments"></i>
+            <span>一键联系客服</span>
+          </a>
+        </div>
+      </div>
+      
+      <!-- 兑换码功能 -->
+      <div class="mb-8">
+        <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <i class="fa fa-gift"></i>
+          <span>兑换码</span>
+        </h3>
+        <div class="glass p-3 rounded-xl mb-4">
+          <div class="flex gap-2">
+            <input type="text" id="redeem-code" placeholder="输入兑换码" 
+                  class="flex-1 bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+            <button id="redeem-btn" class="bg-primary hover:bg-primary/90 p-2.5 rounded-lg transition-all">
+              兑换
+            </button>
+          </div>
+          <div id="redeem-result" class="mt-2 text-sm hidden"></div>
+        </div>
+        <div class="glass p-4 rounded-xl">
+          <div class="flex flex-col md:flex-row gap-4 items-center">
+            <img src="https://i.imgs.ovh/2025/10/29/7p7yGb.jpeg" alt="打赏二维码" class="qr-code w-40 h-40">
+            <div class="text-sm text-white/80">
+              <p>二维码打赏5.00CNY即可获得实验室BETA版本CDK，拥有更多功能的起始页！</p>
+              <p class="mt-2">请在打赏时备注您的微信号，客服会在1个工作日之内联系您并发放CDK，若无备注默认无偿赞助。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 开发者模式 -->
+      <div class="mb-8">
+        <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <i class="fa fa-code"></i>
+          <span>开发者模式</span>
+        </h3>
+        <div class="glass p-3 rounded-xl mb-4">
+          <div class="flex gap-2">
+            <input type="password" id="dev-password" placeholder="输入管理员密码" 
+                  class="flex-1 bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+            <button id="dev-mode-btn" class="bg-primary hover:bg-primary/90 p-2.5 rounded-lg transition-all">
+              进入
+            </button>
+          </div>
+        </div>
+        <div id="dev-panel" class="hidden">
+          <div class="glass p-4 rounded-xl mb-4">
+            <h4 class="text-md font-medium mb-3">CDK管理</h4>
+            <div class="flex gap-2 mb-3">
+              <input type="text" id="add-cdk-input" placeholder="输入CDK (多个用逗号分隔)" 
+                    class="flex-1 bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+              <button id="add-cdk-btn" class="bg-success hover:bg-success/90 p-2.5 rounded-lg transition-all">
+                批量添加
+              </button>
+            </div>
+            <div class="flex gap-2">
+              <button id="view-cdks-btn" class="bg-primary hover:bg-primary/90 p-2.5 rounded-lg transition-all flex-1">
+                查看CDK列表
+              </button>
+              <button id="clear-cdks-btn" class="bg-red-500 hover:bg-red-600 p-2.5 rounded-lg transition-all flex-1">
+                清空CDK库
+              </button>
+            </div>
+          </div>
+          <div id="cdk-list" class="glass p-4 rounded-xl hidden">
+            <h4 class="text-md font-medium mb-3">CDK列表</h4>
+            <div id="cdk-list-content" class="max-h-40 overflow-y-auto glass-scrollbar"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 网站管理 -->
+      <div class="mb-8">
+        <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <i class="fa fa-link"></i>
+          <span>网站管理</span>
+        </h3>
+        <div class="space-y-3">
+          <button id="manage-sites-btn" class="glass p-3 rounded-xl glass-hover flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <i class="fa fa-cog text-lg"></i>
+              <span>管理常用网站</span>
+            </div>
+            <i class="fa fa-chevron-right text-white/60"></i>
+          </button>
+          
+          <button id="clear-sites-btn" class="glass p-3 rounded-xl glass-hover flex items-center gap-3 text-red-300">
+            <i class="fa fa-trash text-lg"></i>
+            <span>清除所有网站</span>
+          </button>
+        </div>
+      </div>
+      
+      <!-- 反馈建议 -->
+      <div class="mb-8">
+        <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <i class="fa fa-comment"></i>
+          <span>反馈建议</span>
+        </h3>
+        <div class="glass p-4 rounded-xl">
+          <p class="text-white/80">想要更多功能？发送您的想法给3028432943@qq.com！我们会采取合理可实施的功能！</p>
+        </div>
+      </div>
+      
+      <!-- 关于与序列号 -->
+      <div>
+        <h3 class="text-lg font-medium mb-4 flex items-center gap-2">
+          <i class="fa fa-info-circle"></i>
+          <span>关于</span>
+        </h3>
+        <div class="glass p-4 rounded-xl mb-4">
+          <p class="text-white/80 text-sm">Lemon Start 是一个由柠檬水科技开发的简约透明风格的起始页，所有数据均存储在本地，保护您的隐私安全。</p>
+        </div>
+        <div class="glass p-4 rounded-xl">
+          <div class="flex justify-between items-center">
+            <span class="text-white/80">设备序列号</span>
+            <span id="device-serial" class="font-mono font-medium"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 密码验证弹窗 -->
+  <div id="password-modal" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 modal-container">
+    <div class="glass rounded-2xl p-6 w-full max-w-md modal-scale-in">
+      <h3 class="text-xl font-semibold mb-4" id="password-modal-title">验证身份</h3>
+      <p class="text-white/80 mb-4" id="password-modal-message">请输入二级密码以执行此操作</p>
+      <div class="mb-4">
+        <input type="password" id="verify-password" placeholder="输入密码" 
+              class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+      </div>
+      <div class="flex gap-3">
+        <button id="cancel-verify" class="flex-1 glass p-2.5 rounded-lg glass-hover">取消</button>
+        <button id="confirm-verify" class="flex-1 bg-primary hover:bg-primary/90 p-2.5 rounded-lg transition-all">确认</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 添加网站弹窗 -->
+  <div id="add-site-modal" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 modal-container">
+    <div class="glass rounded-2xl p-6 w-full max-w-md modal-scale-in">
+      <h3 class="text-xl font-semibold mb-4" id="site-modal-title">添加常用网站</h3>
+      <form id="site-form">
+        <input type="hidden" id="site-id">
+        <div class="mb-4">
+          <label class="block text-sm mb-1.5">网站名称</label>
+          <input type="text" id="site-name" required 
+                class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm mb-1.5">网址 (无需输入http://或https://)</label>
+          <input type="text" id="site-url" required 
+                class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+        </div>
+        <div class="mb-6" id="folder-select-container">
+          <label class="block text-sm mb-1.5">保存到文件夹 (可选)</label>
+          <select id="folder-select" 
+                  class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+            <option value="">无 (直接显示)</option>
+            <!-- 文件夹选项会通过JS动态生成 -->
+          </select>
+        </div>
+        <div class="flex gap-3">
+          <button type="button" id="cancel-site" class="flex-1 glass p-2.5 rounded-lg glass-hover">取消</button>
+          <button type="submit" class="flex-1 bg-primary hover:bg-primary/90 p-2.5 rounded-lg transition-all">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- 添加文件夹弹窗 -->
+  <div id="add-folder-modal" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 modal-container">
+    <div class="glass rounded-2xl p-6 w-full max-w-md modal-scale-in">
+      <h3 class="text-xl font-semibold mb-4">创建文件夹</h3>
+      <form id="folder-form">
+        <input type="hidden" id="folder-id">
+        <div class="mb-6">
+          <label class="block text-sm mb-1.5">文件夹名称</label>
+          <input type="text" id="folder-name" required 
+                class="w-full bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+        </div>
+        <div class="flex gap-3">
+          <button type="button" id="cancel-folder" class="flex-1 glass p-2.5 rounded-lg glass-hover">取消</button>
+          <button type="submit" class="flex-1 bg-primary hover:bg-primary/90 p-2.5 rounded-lg transition-all">创建</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <!-- 文件夹内容弹窗 -->
+  <div id="folder-content-modal" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 modal-container">
+    <div class="glass rounded-2xl p-6 w-full max-w-2xl max-h-[85vh] overflow-y-auto modal-scale-in glass-scrollbar">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-semibold" id="folder-modal-title">文件夹</h3>
+        <div class="flex gap-2">
+          <button id="add-site-to-folder" class="glass p-2 rounded-full glass-hover text-sm">
+            <i class="fa fa-plus"></i>
+          </button>
+          <button id="close-folder" class="glass p-2 rounded-full glass-hover">
+            <i class="fa fa-times"></i>
+          </button>
+        </div>
+      </div>
+      <div id="folder-sites-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+        <!-- 文件夹内的网站会通过JS动态生成 -->
+      </div>
+    </div>
+  </div>
+  
+  <!-- 管理网站弹窗 -->
+  <div id="manage-sites-modal" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 modal-container">
+    <div class="glass rounded-2xl p-6 w-full max-w-4xl max-h-[85vh] overflow-y-auto modal-scale-in glass-scrollbar">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-semibold">管理常用网站</h3>
+        <button id="close-manage-sites" class="glass p-2 rounded-full glass-hover">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      <div id="manage-sites-list" class="space-y-3">
+        <!-- 管理网站列表会通过JS动态生成 -->
+      </div>
+    </div>
+  </div>
+  
+  <!-- 消息提示 -->
+  <div id="message-toast" class="fixed bottom-4 right-4 glass p-4 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-300 z-50">
+    <div class="flex items-center gap-3">
+      <i id="message-icon" class="fa fa-check-circle text-success"></i>
+      <span id="message-text">操作成功</span>
+    </div>
+  </div>
+  
+  <script>
+    // 应用状态管理
+    const AppState = {
+      // 搜索引擎配置
+      searchEngines: {
+        baidu: { name: '百度', url: 'https://www.baidu.com/s?wd=' },
+        bing: { name: '必应', url: 'https://www.bing.com/search?q=' },
+        google: { name: '谷歌', url: 'https://www.google.com/search?q=' },
+        yandex: { name: 'Yandex', url: 'https://yandex.com/search/?text=' }
+      },
+      currentEngine: 'baidu',
+      // 模态框状态
+      activeModal: null,
+      // 密码验证回调
+      passwordCallback: null,
+      // 当前打开的文件夹
+      currentFolder: null,
+      // CDK库
+      cdks: [],
+      // 会员状态
+      isPremium: false
+    };
+    
+    // 数据存储管理
+    const StorageManager = {
+      // 获取存储的数据
+      getData(key, defaultValue = null) {
+        try {
+          const data = localStorage.getItem(key);
+          return data ? JSON.parse(data) : defaultValue;
+        } catch (e) {
+          console.error(`Error getting data for key "${key}":`, e);
+          return defaultValue;
+        }
+      },
+      
+      // 设置存储的数据
+      setData(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (e) {
+          console.error(`Error setting data for key "${key}":`, e);
+          return false;
+        }
+      },
+      
+      // 获取用户设置
+      getSettings() {
+        return this.getData('lemon-start-settings', {
+          darkMode: false,
+          blurIntensity: 10,
+          secondaryPassword: null,
+          deviceSerial: this.generateSerial(),
+          isPremium: false
+        });
+      },
+      
+      // 保存用户设置
+      saveSettings(settings) {
+        return this.setData('lemon-start-settings', settings);
+      },
+      
+      // 获取网站数据
+      getSites() {
+        return this.getData('lemon-start-sites', []);
+      },
+      
+      // 保存网站数据
+      saveSites(sites) {
+        return this.setData('lemon-start-sites', sites);
+      },
+      
+      // 获取文件夹数据
+      getFolders() {
+        return this.getData('lemon-start-folders', []);
+      },
+      
+      // 保存文件夹数据
+      saveFolders(folders) {
+        return this.setData('lemon-start-folders', folders);
+      },
+      
+      // 获取CDK数据
+      getCDKs() {
+        return this.getData('lemon-start-cdks', [
+          'K82F5A7L9Q3Z',
+          '3D6G8H1J2M4P',
+          'X7B9N2V4C6Y8',
+          '5T1R3E7W9U2S',
+          'B6D8F0H2J4K6',
+          '9L3M5N7P1Q8R',
+          'S2T4U6V8W0X2',
+          '4Y6Z8A0B2C4D',
+          'E5F7G9H1J3K5',
+          '1M2N3P4Q5R6S'
+        ]);
+      },
+      
+      // 保存CDK数据
+      saveCDKs(cdks) {
+        return this.setData('lemon-start-cdks', cdks);
+      },
+      
+      // 生成设备序列号
+      generateSerial() {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        let serial = '';
+        for (let i = 0; i < 12; i++) {
+          if (i > 0 && i % 4 === 0) serial += '-';
+          serial += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return serial;
+      },
+      
+      // 生成订单号
+      generateOrderId() {
+        const timestamp = Date.now().toString();
+        const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+        return `ORD${timestamp}${random}`;
+      }
+    };
+    
+    // 模态框管理器
+    const ModalManager = {
+      // 显示模态框
+      show(modalId) {
+        // 关闭当前打开的模态框
+        if (AppState.activeModal) {
+          this.hide(AppState.activeModal);
+        }
+        
+        const modal = document.getElementById(modalId);
+        const backdrop = document.getElementById('modal-backdrop');
+        
+        if (modal && backdrop) {
+          // 设置新模态框为最顶层
+          modal.classList.add('topmost');
+          
+          // 显示模态框和背景
+          modal.classList.remove('opacity-0', 'pointer-events-none');
+          backdrop.classList.remove('opacity-0', 'pointer-events-none');
+          
+          // 更新状态
+          AppState.activeModal = modalId;
+        }
+      },
+      
+      // 隐藏模态框
+      hide(modalId) {
+        const modal = document.getElementById(modalId);
+        const backdrop = document.getElementById('modal-backdrop');
+        
+        if (modal) {
+          modal.classList.add('opacity-0', 'pointer-events-none');
+          modal.classList.remove('topmost');
+        }
+        
+        // 如果没有其他打开的模态框，隐藏背景
+        const hasOpenModal = document.querySelector('.modal-container:not(.opacity-0)');
+        if (!hasOpenModal && backdrop) {
+          backdrop.classList.add('opacity-0', 'pointer-events-none');
+        }
+        
+        // 更新状态
+        if (AppState.activeModal === modalId) {
+          AppState.activeModal = null;
+        }
+      },
+      
+      // 隐藏所有模态框
+      hideAll() {
+        const modals = document.querySelectorAll('.modal-container');
+        const backdrop = document.getElementById('modal-backdrop');
+        
+        modals.forEach(modal => {
+          modal.classList.add('opacity-0', 'pointer-events-none');
+          modal.classList.remove('topmost');
+        });
+        
+        if (backdrop) {
+          backdrop.classList.add('opacity-0', 'pointer-events-none');
+        }
+        
+        AppState.activeModal = null;
+      }
+    };
+    
+    // 消息管理器
+    const MessageManager = {
+      // 显示消息
+      show(message, type = 'success') {
+        const toast = document.getElementById('message-toast');
+        const icon = document.getElementById('message-icon');
+        const text = document.getElementById('message-text');
+        
+        if (!toast || !icon || !text) return;
+        
+        // 设置消息内容和样式
+        text.textContent = message;
+        
+        // 根据类型设置图标和颜色
+        if (type === 'success') {
+          icon.className = 'fa fa-check-circle text-success';
+        } else if (type === 'error') {
+          icon.className = 'fa fa-exclamation-circle text-red-400';
+        } else if (type === 'warning') {
+          icon.className = 'fa fa-exclamation-triangle text-yellow-400';
+        } else {
+          icon.className = 'fa fa-info-circle text-primary';
+        }
+        
+        // 显示消息
+        toast.classList.remove('opacity-0', 'pointer-events-none');
+        
+        // 3秒后自动隐藏
+        setTimeout(() => {
+          this.hide();
+        }, 3000);
+      },
+      
+      // 隐藏消息
+      hide() {
+        const toast = document.getElementById('message-toast');
+        if (toast) {
+          toast.classList.add('opacity-0', 'pointer-events-none');
+        }
+      }
+    };
+    
+    // 网站管理器
+    const SiteManager = {
+      // 获取所有网站
+      getAllSites() {
+        return StorageManager.getSites();
+      },
+      
+      // 添加网站
+      addSite(siteData) {
+        const sites = this.getAllSites();
+        const newSite = {
+          id: Date.now().toString(),
+          name: siteData.name,
+          url: siteData.url,
+          folderId: siteData.folderId || null,
+          icon: siteData.icon || null
+        };
+        
+        sites.push(newSite);
+        StorageManager.saveSites(sites);
+        return newSite;
+      },
+      
+      // 更新网站
+      updateSite(siteId, siteData) {
+        const sites = this.getAllSites();
+        const index = sites.findIndex(site => site.id === siteId);
+        
+        if (index !== -1) {
+          sites[index] = { ...sites[index], ...siteData };
+          StorageManager.saveSites(sites);
+          return sites[index];
+        }
+        
+        return null;
+      },
+      
+      // 删除网站
+      deleteSite(siteId) {
+        const sites = this.getAllSites();
+        const filteredSites = sites.filter(site => site.id !== siteId);
+        StorageManager.saveSites(filteredSites);
+        return filteredSites.length !== sites.length;
+      },
+      
+      // 获取文件夹中的网站
+      getSitesInFolder(folderId) {
+        const sites = this.getAllSites();
+        return sites.filter(site => site.folderId === folderId);
+      },
+      
+      // 获取不在文件夹中的网站
+      getSitesNotInFolder() {
+        const sites = this.getAllSites();
+        return sites.filter(site => !site.folderId);
+      },
+      
+      // 清除所有网站
+      clearAllSites() {
+        StorageManager.saveSites([]);
+      },
+      
+      // 获取网站图标
+      async getSiteIcon(url) {
+        try {
+          // 尝试获取网站的favicon
+          const domain = new URL(url).hostname;
+          return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+        } catch (e) {
+          // 如果获取失败，返回默认图标
+          return null;
+        }
+      }
+    };
+    
+    // 文件夹管理器
+    const FolderManager = {
+      // 获取所有文件夹
+      getAllFolders() {
+        return StorageManager.getFolders();
+      },
+      
+      // 添加文件夹
+      addFolder(folderData) {
+        const folders = this.getAllFolders();
+        const newFolder = {
+          id: Date.now().toString(),
+          name: folderData.name
+        };
+        
+        folders.push(newFolder);
+        StorageManager.saveFolders(folders);
+        return newFolder;
+      },
+      
+      // 更新文件夹
+      updateFolder(folderId, folderData) {
+        const folders = this.getAllFolders();
+        const index = folders.findIndex(folder => folder.id === folderId);
+        
+        if (index !== -1) {
+          folders[index] = { ...folders[index], ...folderData };
+          StorageManager.saveFolders(folders);
+          return folders[index];
+        }
+        
+        return null;
+      },
+      
+      // 删除文件夹
+      deleteFolder(folderId) {
+        const folders = this.getAllFolders();
+        const filteredFolders = folders.filter(folder => folder.id !== folderId);
+        
+        // 同时删除文件夹中的所有网站
+        const sites = SiteManager.getAllSites();
+        const updatedSites = sites.map(site => {
+          if (site.folderId === folderId) {
+            return { ...site, folderId: null };
+          }
+          return site;
+        });
+        
+        StorageManager.saveFolders(filteredFolders);
+        StorageManager.saveSites(updatedSites);
+        
+        return filteredFolders.length !== folders.length;
+      },
+      
+      // 获取文件夹信息
+      getFolder(folderId) {
+        const folders = this.getAllFolders();
+        return folders.find(folder => folder.id === folderId) || null;
+      }
+    };
+    
+    // CDK管理器
+    const CDKManager = {
+      // 获取所有CDK
+      getAllCDKs() {
+        return StorageManager.getCDKs();
+      },
+      
+      // 验证CDK
+      validateCDK(cdk) {
+        const cdks = this.getAllCDKs();
+        return cdks.includes(cdk);
+      },
+      
+      // 使用CDK
+      useCDK(cdk) {
+        const cdks = this.getAllCDKs();
+        const index = cdks.indexOf(cdk);
+        
+        if (index !== -1) {
+          cdks.splice(index, 1);
+          StorageManager.saveCDKs(cdks);
+          
+          // 激活会员功能
+          const settings = StorageManager.getSettings();
+          settings.isPremium = true;
+          StorageManager.saveSettings(settings);
+          
+          return true;
+        }
+        
+        return false;
+      },
+      
+      // 添加CDK
+      addCDKs(cdkList) {
+        const cdks = this.getAllCDKs();
+        const newCDKs = cdkList.split(',').map(cdk => cdk.trim()).filter(cdk => cdk);
+        
+        newCDKs.forEach(cdk => {
+          if (!cdks.includes(cdk)) {
+            cdks.push(cdk);
+          }
+        });
+        
+        StorageManager.saveCDKs(cdks);
+        return newCDKs.length;
+      },
+      
+      // 清空CDK库
+      clearCDKs() {
+        StorageManager.saveCDKs([]);
+      }
+    };
+    
+    // 渲染管理器
+    const RenderManager = {
+      // 渲染网站列表
+      async renderSites(containerId, sites) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        if (sites.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full text-center py-8 text-white/60">
+              <i class="fa fa-plus-circle text-3xl mb-2"></i>
+              <p>暂无网站，点击上方"+"添加</p>
+            </div>
+          `;
+          return;
+        }
+        
+        for (const site of sites) {
+          const siteElement = document.createElement('div');
+          siteElement.className = 'glass rounded-xl p-4 glass-hover relative group';
+          
+          // 获取网站图标
+          let iconHtml = `<i class="fa fa-globe text-lg"></i>`;
+          if (site.icon) {
+            iconHtml = `<img src="${site.icon}" alt="${site.name}" class="w-full h-full object-cover">`;
+          } else {
+            // 尝试获取网站图标
+            try {
+              const iconUrl = await SiteManager.getSiteIcon(site.url);
+              if (iconUrl) {
+                iconHtml = `<img src="${iconUrl}" alt="${site.name}" class="w-full h-full object-cover">`;
+                // 更新网站图标
+                SiteManager.updateSite(site.id, { icon: iconUrl });
+              }
+            } catch (e) {
+              // 忽略错误，使用默认图标
+            }
+          }
+          
+          siteElement.innerHTML = `
+            <a href="${site.url}" target="_blank" class="block text-center">
+              <div class="site-icon">
+                ${iconHtml}
+              </div>
+              <span class="text-sm font-medium block truncate mt-2">${site.name}</span>
+            </a>
+            <button class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 delete-site-btn" data-id="${site.id}">
+              <i class="fa fa-times text-white/70 hover:text-white"></i>
+            </button>
+          `;
+          
+          container.appendChild(siteElement);
+        }
+      },
+      
+      // 渲染文件夹列表
+      async renderFolders(containerId, folders) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        container.innerHTML = '';
+        
+        // 获取不在文件夹中的网站
+        const sitesNotInFolder = SiteManager.getSitesNotInFolder();
+        
+        // 渲染不在文件夹中的网站
+        await this.renderSites(containerId, sitesNotInFolder);
+        
+        // 渲染文件夹
+        folders.forEach(folder => {
+          const folderSites = SiteManager.getSitesInFolder(folder.id);
+          
+          const folderElement = document.createElement('div');
+          folderElement.className = 'glass rounded-xl p-4 glass-hover relative group';
+          folderElement.innerHTML = `
+            <div class="text-center cursor-pointer open-folder-btn" data-id="${folder.id}">
+              <div class="w-12 h-12 mx-auto mb-2 rounded-full bg-white/10 flex items-center justify-center">
+                <i class="fa fa-folder text-lg"></i>
+              </div>
+              <span class="text-sm font-medium block truncate">${folder.name}</span>
+              <span class="text-xs text-white/50">${folderSites.length} 个网站</span>
+            </div>
+            <button class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 delete-folder-btn" data-id="${folder.id}">
+              <i class="fa fa-times text-white/70 hover:text-white"></i>
+            </button>
+          `;
+          
+          container.appendChild(folderElement);
+        });
+        
+        // 如果没有任何内容，显示提示
+        if (sitesNotInFolder.length === 0 && folders.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full text-center py-10 text-white/60">
+              <i class="fa fa-plus-circle text-3xl mb-2"></i>
+              <p>点击上方按钮添加常用网站或文件夹</p>
+            </div>
+          `;
+        }
+      },
+      
+      // 渲染文件夹选择下拉框
+      renderFolderSelect(selectId) {
+        const select = document.getElementById(selectId);
+        if (!select) return;
+        
+        const folders = FolderManager.getAllFolders();
+        
+        // 保留第一个选项（无文件夹）
+        const firstOption = select.querySelector('option');
+        select.innerHTML = '';
+        if (firstOption) {
+          select.appendChild(firstOption);
+        }
+        
+        // 添加文件夹选项
+        folders.forEach(folder => {
+          const option = document.createElement('option');
+          option.value = folder.id;
+          option.textContent = folder.name;
+          select.appendChild(option);
+        });
+      },
+      
+      // 渲染管理网站列表
+      renderManageSitesList(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        const sites = SiteManager.getAllSites();
+        const folders = FolderManager.getAllFolders();
+        
+        container.innerHTML = '';
+        
+        if (sites.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-8 text-white/60">
+              <i class="fa fa-plus-circle text-3xl mb-2"></i>
+              <p>暂无网站，点击"+"添加</p>
+            </div>
+          `;
+          return;
+        }
+        
+        sites.forEach(site => {
+          const folder = site.folderId ? FolderManager.getFolder(site.folderId) : null;
+          
+          const siteElement = document.createElement('div');
+          siteElement.className = 'glass rounded-xl p-4 flex items-center justify-between';
+          siteElement.innerHTML = `
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center overflow-hidden">
+                ${site.icon ? `<img src="${site.icon}" alt="${site.name}" class="w-5 h-5">` : `<i class="fa fa-globe"></i>`}
+              </div>
+              <div>
+                <div class="font-medium">${site.name}</div>
+                <div class="text-xs text-white/60">${site.url}</div>
+                ${folder ? `<div class="text-xs text-white/40">位于: ${folder.name}</div>` : ''}
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button class="glass p-2 rounded-lg glass-hover edit-site-btn" data-id="${site.id}">
+                <i class="fa fa-edit"></i>
+              </button>
+              <button class="glass p-2 rounded-lg glass-hover delete-site-btn" data-id="${site.id}">
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
+          `;
+          
+          container.appendChild(siteElement);
+        });
+      },
+      
+      // 渲染CDK列表
+      renderCDKList(containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        const cdks = CDKManager.getAllCDKs();
+        
+        container.innerHTML = '';
+        
+        if (cdks.length === 0) {
+          container.innerHTML = '<p class="text-white/60 text-center py-4">CDK库为空</p>';
+          return;
+        }
+        
+        cdks.forEach(cdk => {
+          const cdkElement = document.createElement('div');
+          cdkElement.className = 'flex justify-between items-center py-2 border-b border-white/10';
+          cdkElement.innerHTML = `
+            <span class="font-mono">${cdk}</span>
+            <span class="text-xs text-success">可用</span>
+          `;
+          container.appendChild(cdkElement);
+        });
+      },
+      
+      // 渲染安全设置
+      renderSecuritySettings() {
+        const container = document.getElementById('security-settings-container');
+        if (!container) return;
+        
+        const settings = StorageManager.getSettings();
+        
+        if (!settings.isPremium) {
+          // 未激活会员状态
+          container.innerHTML = `
+            <div class="glass p-4 rounded-xl disabled-feature">
+              <div class="text-center py-4">
+                <i class="fa fa-crown text-premium text-2xl mb-2"></i>
+                <p class="text-white/60">升级会员解锁二级密码功能</p>
+                <p class="text-xs text-white/40 mt-1">兑换任意CDK即可解锁</p>
+              </div>
+            </div>
+          `;
+        } else {
+          // 已激活会员状态
+          container.innerHTML = `
+            <div class="space-y-4">
+              <div class="glass p-3 rounded-xl">
+                <label class="block mb-2">二级密码 (保护删除操作)</label>
+                <div id="password-input-container" class="flex gap-2">
+                  <input type="password" id="secondary-password" placeholder="${settings.secondaryPassword ? '已设置密码' : '设置密码'}" 
+                        class="flex-1 bg-white/10 border border-white/20 rounded-lg px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-primary/50">
+                  <button id="save-password-btn" class="bg-primary hover:bg-primary/90 p-2.5 rounded-lg transition-all">
+                    ${settings.secondaryPassword ? '更新' : '保存'}
+                  </button>
+                </div>
+                <div id="password-enabled-indicator" class="${settings.secondaryPassword ? 'flex' : 'hidden'} mt-2 items-center text-success">
+                  <i class="fa fa-check-circle mr-2"></i>
+                  <span>安全密码保护已开启</span>
+                </div>
+              </div>
+              
+              <div class="glass p-3 rounded-xl glass-hover">
+                <button id="clear-password-btn" class="text-red-300 flex items-center gap-2">
+                  <i class="fa fa-unlock"></i>
+                  <span>清除二级密码</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+    };
+    
+    // 初始化应用
+    function initApp() {
+      // 加载设置
+      const settings = StorageManager.getSettings();
+      
+      // 更新应用状态
+      AppState.isPremium = settings.isPremium;
+      
+      // 应用设置
+      applySettings(settings);
+      
+      // 加载CDK库
+      AppState.cdks = CDKManager.getAllCDKs();
+      
+      // 渲染初始内容
+      RenderManager.renderFolders('sites-container', FolderManager.getAllFolders());
+      RenderManager.renderFolderSelect('folder-select');
+      RenderManager.renderSecuritySettings();
+      
+      // 设置设备序列号
+      const serialElement = document.getElementById('device-serial');
+      if (serialElement) {
+        serialElement.textContent = settings.deviceSerial;
+      }
+      
+      // 设置事件监听器
+      setupEventListeners();
+      
+      // 显示欢迎消息
+      setTimeout(() => {
+        MessageManager.show('Lemon Start 已加载', 'success');
+      }, 500);
+    }
+    
+    // 应用设置
+    function applySettings(settings) {
+      // 应用深色模式
+      if (settings.darkMode) {
+        document.body.classList.add('bg-gray-900');
+        document.getElementById('wallpaper-overlay').classList.remove('wallpaper-overlay');
+        document.getElementById('wallpaper-overlay').classList.add('wallpaper-overlay-dark');
+        document.getElementById('dark-mode-toggle').classList.add('translate-x-5');
+      } else {
+        document.body.classList.remove('bg-gray-900');
+        document.getElementById('wallpaper-overlay').classList.remove('wallpaper-overlay-dark');
+        document.getElementById('wallpaper-overlay').classList.add('wallpaper-overlay');
+        document.getElementById('dark-mode-toggle').classList.remove('translate-x-5');
+      }
+      
+      // 应用模糊强度
+      document.documentElement.style.setProperty('--blur-intensity', `${settings.blurIntensity}px`);
+    }
+    
+    // 设置事件监听器
+    function setupEventListeners() {
+      // 搜索功能
+      const searchForm = document.getElementById('search-form');
+      const searchInput = document.getElementById('search-input');
+      
+      if (searchForm) {
+        searchForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const query = searchInput.value.trim();
+          if (query) {
+            const engine = AppState.searchEngines[AppState.currentEngine];
+            window.open(engine.url + encodeURIComponent(query), '_blank');
+          }
+        });
+      }
+      
+      // 搜索引擎切换
+      const engineButtons = document.querySelectorAll('.search-engine-btn');
+      engineButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const engine = btn.dataset.engine;
+          if (engine && AppState.searchEngines[engine]) {
+            // 更新活动状态
+            engineButtons.forEach(b => {
+              b.classList.remove('bg-white/20');
+            });
+            btn.classList.add('bg-white/20');
+            
+            // 更新当前引擎
+            AppState.currentEngine = engine;
+          }
+        });
+      });
+      
+      // 设置面板
+      const settingsBtn = document.getElementById('settings-btn');
+      const closeSettings = document.getElementById('close-settings');
+      
+      if (settingsBtn) {
+        settingsBtn.addEventListener('click', () => {
+          ModalManager.show('settings-panel');
+        });
+      }
+      
+      if (closeSettings) {
+        closeSettings.addEventListener('click', () => {
+          ModalManager.hide('settings-panel');
+        });
+      }
+      
+      // 添加网站
+      const addSiteBtn = document.getElementById('add-site-btn');
+      const cancelSiteBtn = document.getElementById('cancel-site');
+      const siteForm = document.getElementById('site-form');
+      
+      if (addSiteBtn) {
+        addSiteBtn.addEventListener('click', () => {
+          // 重置表单
+          document.getElementById('site-id').value = '';
+          document.getElementById('site-name').value = '';
+          document.getElementById('site-url').value = '';
+          document.getElementById('folder-select').value = '';
+          document.getElementById('site-modal-title').textContent = '添加常用网站';
+          
+          // 更新文件夹选择
+          RenderManager.renderFolderSelect('folder-select');
+          
+          ModalManager.show('add-site-modal');
+        });
+      }
+      
+      if (cancelSiteBtn) {
+        cancelSiteBtn.addEventListener('click', () => {
+          ModalManager.hide('add-site-modal');
+        });
+      }
+      
+      if (siteForm) {
+        siteForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          
+          const siteId = document.getElementById('site-id').value;
+          const name = document.getElementById('site-name').value.trim();
+          let url = document.getElementById('site-url').value.trim();
+          const folderId = document.getElementById('folder-select').value || null;
+          
+          if (!name || !url) {
+            MessageManager.show('请填写网站名称和网址', 'error');
+            return;
+          }
+          
+          // 确保URL格式正确，默认使用https
+          if (!url.startsWith('http://') && !url.startsWith('https://')) {
+            url = 'https://' + url;
+          }
+          
+          // 获取网站图标
+          let icon = null;
+          try {
+            icon = await SiteManager.getSiteIcon(url);
+          } catch (e) {
+            // 忽略错误，使用默认图标
+          }
+          
+          if (siteId) {
+            // 更新现有网站
+            SiteManager.updateSite(siteId, { name, url, folderId, icon });
+            MessageManager.show('网站已更新', 'success');
+          } else {
+            // 添加新网站
+            SiteManager.addSite({ name, url, folderId, icon });
+            MessageManager.show('网站已添加', 'success');
+          }
+          
+          // 重新渲染网站列表
+          RenderManager.renderFolders('sites-container', FolderManager.getAllFolders());
+          
+          // 如果当前打开了文件夹，更新文件夹内容
+          if (AppState.currentFolder) {
+            RenderManager.renderSites('folder-sites-container', SiteManager.getSitesInFolder(AppState.currentFolder.id));
+          }
+          
+          ModalManager.hide('add-site-modal');
+        });
+      }
+      
+      // 添加文件夹
+      const addFolderBtn = document.getElementById('add-folder-btn');
+      const cancelFolderBtn = document.getElementById('cancel-folder');
+      const folderForm = document.getElementById('folder-form');
+      
+      if (addFolderBtn) {
+        addFolderBtn.addEventListener('click', () => {
+          // 重置表单
+          document.getElementById('folder-id').value = '';
+          document.getElementById('folder-name').value = '';
+          
+          ModalManager.show('add-folder-modal');
+        });
+      }
+      
+      if (cancelFolderBtn) {
+        cancelFolderBtn.addEventListener('click', () => {
+          ModalManager.hide('add-folder-modal');
+        });
+      }
+      
+      if (folderForm) {
+        folderForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          
+          const folderId = document.getElementById('folder-id').value;
+          const name = document.getElementById('folder-name').value.trim();
+          
+          if (!name) {
+            MessageManager.show('请输入文件夹名称', 'error');
+            return;
+          }
+          
+          if (folderId) {
+            // 更新现有文件夹
+            FolderManager.updateFolder(folderId, { name });
+            MessageManager.show('文件夹已更新', 'success');
+          } else {
+            // 添加新文件夹
+            FolderManager.addFolder({ name });
+            MessageManager.show('文件夹已创建', 'success');
+          }
+          
+          // 重新渲染网站列表
+          RenderManager.renderFolders('sites-container', FolderManager.getAllFolders());
+          
+          // 更新文件夹选择下拉框
+          RenderManager.renderFolderSelect('folder-select');
+          
+          ModalManager.hide('add-folder-modal');
+        });
+      }
+      
+      // 打开文件夹
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.open-folder-btn')) {
+          const folderId = e.target.closest('.open-folder-btn').dataset.id;
+          const folder = FolderManager.getFolder(folderId);
+          
+          if (folder) {
+            AppState.currentFolder = folder;
+            document.getElementById('folder-modal-title').textContent = folder.name;
+            
+            // 渲染文件夹内容
+            RenderManager.renderSites('folder-sites-container', SiteManager.getSitesInFolder(folderId));
+            
+            ModalManager.show('folder-content-modal');
+          }
+        }
+      });
+      
+      // 关闭文件夹
+      const closeFolderBtn = document.getElementById('close-folder');
+      if (closeFolderBtn) {
+        closeFolderBtn.addEventListener('click', () => {
+          ModalManager.hide('folder-content-modal');
+          AppState.currentFolder = null;
+        });
+      }
+      
+      // 在文件夹中添加网站
+      const addSiteToFolderBtn = document.getElementById('add-site-to-folder');
+      if (addSiteToFolderBtn) {
+        addSiteToFolderBtn.addEventListener('click', () => {
+          // 重置表单
+          document.getElementById('site-id').value = '';
+          document.getElementById('site-name').value = '';
+          document.getElementById('site-url').value = '';
+          document.getElementById('folder-select').value = AppState.currentFolder.id;
+          document.getElementById('site-modal-title').textContent = '添加到文件夹';
+          
+          ModalManager.show('add-site-modal');
+        });
+      }
+      
+      // 删除网站
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.delete-site-btn')) {
+          const siteId = e.target.closest('.delete-site-btn').dataset.id;
+          const site = SiteManager.getAllSites().find(s => s.id === siteId);
+          
+          if (!site) return;
+          
+          // 检查是否需要密码验证
+          const settings = StorageManager.getSettings();
+          if (settings.secondaryPassword) {
+            AppState.passwordCallback = () => {
+              SiteManager.deleteSite(siteId);
+              MessageManager.show('网站已删除', 'success');
+              
+              // 重新渲染网站列表
+              RenderManager.renderFolders('sites-container', FolderManager.getAllFolders());
+              
+              // 如果当前打开了文件夹，更新文件夹内容
+              if (AppState.currentFolder) {
+                RenderManager.renderSites('folder-sites-container', SiteManager.getSitesInFolder(AppState.currentFolder.id));
+              }
+              
+              // 重新渲染管理网站列表
+              RenderManager.renderManageSitesList('manage-sites-list');
+            };
+            
+            document.getElementById('password-modal-title').textContent = '验证身份';
+            document.getElementById('password-modal-message').textContent = '请输入二级密码以删除网站';
+            document.getElementById('verify-password').value = '';
+            
+            ModalManager.show('password-modal');
+          } else {
+            SiteManager.deleteSite(siteId);
+            MessageManager.show('网站已删除', 'success');
+            
+            // 重新渲染网站列表
+            RenderManager.renderFolders('sites-container', FolderManager.getAllFolders());
+            
+            // 如果当前打开了文件夹，更新文件夹内容
+            if (AppState.currentFolder) {
+              RenderManager.renderSites('folder-sites-container', SiteManager.getSitesInFolder(AppState.currentFolder.id));
+            }
+            
+            // 重新渲染管理网站列表
+            RenderManager.renderManageSitesList('manage-sites-list');
+          }
+        }
+      });
+      
+      // 删除文件夹
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.delete-folder-btn')) {
+          const folderId = e.target.closest('.delete-folder-btn').dataset.id;
+          const folder = FolderManager.getFolder(folderId);
+          
+          if (!folder) return;
+          
+          // 检查是否需要密码验证
+          const settings = StorageManager.getSettings();
+          if (settings.secondaryPassword) {
+            AppState.passwordCallback = () => {
+              FolderManager.deleteFolder(folderId);
+              MessageManager.show('文件夹已删除', 'success');
+              
+              // 重新渲染网站列表
+              RenderManager.renderFolders('sites-container', FolderManager.getAllFolders());
+              
+              // 更新文件夹选择下拉框
+              RenderManager.renderFolderSelect('folder-select');
+            };
+            
+            document.getElementById('password-modal-title').textContent = '验证身份';
+            document.getElementById('password-modal-message').textContent = '请输入二级密码以删除文件夹';
+            document.getElementById('verify-password').value = '';
+            
+            ModalManager.show('password-modal');
+          } else {
+            FolderManager.deleteFolder(folderId);
+            MessageManager.show('文件夹已删除', 'success');
+            
+            // 重新渲染网站列表
+            RenderManager.renderFolders('sites-container', FolderManager.getAllFolders());
+            
+            // 更新文件夹选择下拉框
+            RenderManager.renderFolderSelect('folder-select');
+          }
+        }
+      });
+      
+      // 密码验证
+      const cancelVerifyBtn = document.getElementById('cancel-verify');
+      const confirmVerifyBtn = document.getElementById('confirm-verify');
+      
+      if (cancelVerifyBtn) {
+        cancelVerifyBtn.addEventListener('click', () => {
+          ModalManager.hide('password-modal');
+          AppState.passwordCallback = null;
+        });
+      }
+      
+      if (confirmVerifyBtn) {
+        confirmVerifyBtn.addEventListener('click', () => {
+          const password = document.getElementById('verify-password').value;
+          const settings = StorageManager.getSettings();
+          
+          // 检查是否是管理员清除密码
+          if (password === 'ClearPassword0117') {
+            settings.secondaryPassword = null;
+            StorageManager.saveSettings(settings);
+            RenderManager.renderSecuritySettings();
+            MessageManager.show('二级密码已清除', 'success');
+            ModalManager.hide('password-modal');
+            return;
+          }
+          
+          if (password === settings.secondaryPassword) {
+            ModalManager.hide('password-modal');
+            
+            if (AppState.passwordCallback) {
+              AppState.passwordCallback();
+              AppState.passwordCallback = null;
+            }
+          } else {
+            MessageManager.show('密码错误', 'error');
+          }
+        });
+      }
+      
+      // 设置二级密码
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#save-password-btn')) {
+          const password = document.getElementById('secondary-password').value;
+          
+          if (!password) {
+            MessageManager.show('请输入密码', 'error');
+            return;
+          }
+          
+          const settings = StorageManager.getSettings();
+          settings.secondaryPassword = password;
+          StorageManager.saveSettings(settings);
+          
+          RenderManager.renderSecuritySettings();
+          MessageManager.show('二级密码已设置', 'success');
+        }
+      });
+      
+      // 清除二级密码
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('#clear-password-btn')) {
+          const settings = StorageManager.getSettings();
+          
+          if (!settings.secondaryPassword) {
+            MessageManager.show('未设置二级密码', 'warning');
+            return;
+          }
+          
+          // 需要验证原密码
+          AppState.passwordCallback = () => {
+            settings.secondaryPassword = null;
+            StorageManager.saveSettings(settings);
+            
+            RenderManager.renderSecuritySettings();
+            MessageManager.show('二级密码已清除', 'success');
+          };
+          
+          document.getElementById('password-modal-title').textContent = '验证身份';
+          document.getElementById('password-modal-message').textContent = '请输入原二级密码以清除';
+          document.getElementById('verify-password').value = '';
+          
+          ModalManager.show('password-modal');
+        }
+      });
+      
+      // 管理网站
+      const manageSitesBtn = document.getElementById('manage-sites-btn');
+      const closeManageSitesBtn = document.getElementById('close-manage-sites');
+      
+      if (manageSitesBtn) {
+        manageSitesBtn.addEventListener('click', () => {
+          RenderManager.renderManageSitesList('manage-sites-list');
+          ModalManager.show('manage-sites-modal');
+        });
+      }
+      
+      if (closeManageSitesBtn) {
+        closeManageSitesBtn.addEventListener('click', () => {
+          ModalManager.hide('manage-sites-modal');
+        });
+      }
+      
+      // 编辑网站
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('.edit-site-btn')) {
+          const siteId = e.target.closest('.edit-site-btn').dataset.id;
+          const site = SiteManager.getAllSites().find(s => s.id === siteId);
+          
+          if (site) {
+            document.getElementById('site-id').value = site.id;
+            document.getElementById('site-name').value = site.name;
+            // 显示原始URL（去掉协议）
+            let displayUrl = site.url;
+            if (displayUrl.startsWith('https://')) {
+              displayUrl = displayUrl.substring(8);
+            } else if (displayUrl.startsWith('http://')) {
+              displayUrl = displayUrl.substring(7);
+            }
+            document.getElementById('site-url').value = displayUrl;
+            document.getElementById('folder-select').value = site.folderId || '';
+            document.getElementById('site-modal-title').textContent = '编辑网站';
+            
+            // 更新文件夹选择
+            RenderManager.renderFolderSelect('folder-select');
+            
+            ModalManager.hide('manage-sites-modal');
+            ModalManager.show('add-site-modal');
+          }
+        }
+      });
+      
+      // 清除所有网站
+      const clearSitesBtn = document.getElementById('clear-sites-btn');
+      if (clearSitesBtn) {
+        clearSitesBtn.addEventListener('click', () => {
+          // 检查是否需要密码验证
+          const settings = StorageManager.getSettings();
+          if (settings.secondaryPassword) {
+            AppState.passwordCallback = () => {
+              SiteManager.clearAllSites();
+              MessageManager.show('所有网站已清除', 'success');
+              
+              // 重新渲染网站列表
+              RenderManager.renderFolders('sites-container', FolderManager.getAllFolders());
+              
+              // 重新渲染管理网站列表
+              RenderManager.renderManageSitesList('manage-sites-list');
+            };
+            
+            document.getElementById('password-modal-title').textContent = '验证身份';
+            document.getElementById('password-modal-message').textContent = '请输入二级密码以清除所有网站';
+            document.getElementById('verify-password').value = '';
+            
+            ModalManager.show('password-modal');
+          } else {
+            SiteManager.clearAllSites();
+            MessageManager.show('所有网站已清除', 'success');
+            
+            // 重新渲染网站列表
+            RenderManager.renderFolders('sites-container', FolderManager.getAllFolders());
+            
+            // 重新渲染管理网站列表
+            RenderManager.renderManageSitesList('manage-sites-list');
+          }
+        });
+      }
+      
+      // 外观设置
+      const darkModeToggle = document.getElementById('dark-mode-toggle');
+      const blurIntensitySlider = document.getElementById('blur-intensity');
+      
+      if (darkModeToggle) {
+        darkModeToggle.addEventListener('click', () => {
+          const settings = StorageManager.getSettings();
+          settings.darkMode = !settings.darkMode;
+          StorageManager.saveSettings(settings);
+          
+          applySettings(settings);
+          MessageManager.show(settings.darkMode ? '深色模式已开启' : '深色模式已关闭', 'success');
+        });
+      }
+      
+      if (blurIntensitySlider) {
+        blurIntensitySlider.addEventListener('input', () => {
+          const settings = StorageManager.getSettings();
+          settings.blurIntensity = parseInt(blurIntensitySlider.value);
+          StorageManager.saveSettings(settings);
+          
+          applySettings(settings);
+        });
+      }
+      
+      // 壁纸设置
+      const uploadWallpaperBtn = document.getElementById('upload-wallpaper-btn');
+      const resetWallpaperBtn = document.getElementById('reset-wallpaper-btn');
+      const wallpaperUpload = document.getElementById('wallpaper-upload');
+      
+      if (uploadWallpaperBtn) {
+        uploadWallpaperBtn.addEventListener('click', () => {
+          wallpaperUpload.click();
+        });
+      }
+      
+      if (wallpaperUpload) {
+        wallpaperUpload.addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+              const wallpaper = document.getElementById('wallpaper');
+              wallpaper.src = event.target.result;
+              
+              // 保存到本地存储
+              const settings = StorageManager.getSettings();
+              settings.customWallpaper = event.target.result;
+              StorageManager.saveSettings(settings);
+              
+              MessageManager.show('壁纸已更换', 'success');
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+      }
+      
+      if (resetWallpaperBtn) {
+        resetWallpaperBtn.addEventListener('click', () => {
+          const wallpaper = document.getElementById('wallpaper');
+          wallpaper.src = 'https://picsum.photos/id/1048/1920/1080';
+          
+          // 清除本地存储中的自定义壁纸
+          const settings = StorageManager.getSettings();
+          delete settings.customWallpaper;
+          StorageManager.saveSettings(settings);
+          
+          MessageManager.show('壁纸已重置', 'success');
+        });
+      }
+      
+      // 兑换码功能
+      const redeemBtn = document.getElementById('redeem-btn');
+      if (redeemBtn) {
+        redeemBtn.addEventListener('click', () => {
+          const code = document.getElementById('redeem-code').value.trim();
+          const resultElement = document.getElementById('redeem-result');
+          
+          if (!code) {
+            MessageManager.show('请输入兑换码', 'error');
+            return;
+          }
+          
+          // 验证CDK
+          if (CDKManager.validateCDK(code)) {
+            // 使用CDK
+            CDKManager.useCDK(code);
+            const orderId = StorageManager.generateOrderId();
+            resultElement.innerHTML = `
+              <p class="text-success">CDK有效！相应功能已解锁！请截图保存本页面可用于售后。</p>
+              <div class="mt-2 text-sm">
+                <p>兑换的CDK: <span class="font-mono">${code}</span></p>
+                <p>订单号: <span class="font-mono">${orderId}</span></p>
+                <p class="text-xs text-white/60 mt-1">兑换时间: ${new Date().toLocaleString()}</p>
+              </div>
+            `;
+            resultElement.classList.remove('hidden');
+            MessageManager.show('CDK兑换成功！会员功能已解锁！', 'success');
+            
+            // 更新应用状态
+            AppState.isPremium = true;
+            
+            // 重新渲染安全设置
+            RenderManager.renderSecuritySettings();
+          } else {
+            resultElement.innerHTML = '<p class="text-red-400">CDK错误！请核实再重新兑换！</p>';
+            resultElement.classList.remove('hidden');
+            MessageManager.show('CDK错误！请核实再重新兑换！', 'error');
+          }
+        });
+      }
+      
+      // 开发者模式
+      const devModeBtn = document.getElementById('dev-mode-btn');
+      const devPanel = document.getElementById('dev-panel');
+      
+      if (devModeBtn) {
+        devModeBtn.addEventListener('click', () => {
+          const password = document.getElementById('dev-password').value;
+          
+          if (password === 'LAOfengcute123') {
+            devPanel.classList.remove('hidden');
+            MessageManager.show('开发者模式已开启', 'success');
+          } else {
+            MessageManager.show('管理员密码错误', 'error');
+          }
+        });
+      }
+      
+      // CDK管理
+      const addCDKBtn = document.getElementById('add-cdk-btn');
+      const viewCDKsBtn = document.getElementById('view-cdks-btn');
+      const clearCDKsBtn = document.getElementById('clear-cdks-btn');
+      const cdkList = document.getElementById('cdk-list');
+      
+      if (addCDKBtn) {
+        addCDKBtn.addEventListener('click', () => {
+          const cdkInput = document.getElementById('add-cdk-input').value;
+          
+          if (!cdkInput) {
+            MessageManager.show('请输入CDK', 'error');
+            return;
+          }
+          
+          const count = CDKManager.addCDKs(cdkInput);
+          MessageManager.show(`成功添加 ${count} 个CDK`, 'success');
+          document.getElementById('add-cdk-input').value = '';
+          
+          // 刷新CDK列表
+          RenderManager.renderCDKList('cdk-list-content');
+        });
+      }
+      
+      if (viewCDKsBtn) {
+        viewCDKsBtn.addEventListener('click', () => {
+          RenderManager.renderCDKList('cdk-list-content');
+          cdkList.classList.remove('hidden');
+        });
+      }
+      
+      if (clearCDKsBtn) {
+        clearCDKsBtn.addEventListener('click', () => {
+          CDKManager.clearCDKs();
+          MessageManager.show('CDK库已清空', 'success');
+          RenderManager.renderCDKList('cdk-list-content');
+        });
+      }
+      
+      // 点击模态框背景关闭模态框
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      if (modalBackdrop) {
+        modalBackdrop.addEventListener('click', () => {
+          ModalManager.hideAll();
+        });
+      }
+    }
+    
+    // 页面加载完成后初始化应用
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
