@@ -616,6 +616,40 @@
   </div>
   
   <script>
+    // Cookie管理器 - 替代localStorage
+    const CookieManager = {
+      // 设置Cookie
+      set(name, value, days = 365) {
+        const expires = new Date();
+        expires.setTime(expires.getTime() + (days * 24 * 60 * 60 * 1000));
+        document.cookie = `${name}=${encodeURIComponent(JSON.stringify(value))};expires=${expires.toUTCString()};path=/`;
+      },
+      
+      // 获取Cookie
+      get(name, defaultValue = null) {
+        try {
+          const nameEQ = name + "=";
+          const ca = document.cookie.split(';');
+          for(let i = 0; i < ca.length; i++) {
+            let c = ca[i];
+            while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+            if (c.indexOf(nameEQ) === 0) {
+              const value = c.substring(nameEQ.length, c.length);
+              return JSON.parse(decodeURIComponent(value));
+            }
+          }
+        } catch (e) {
+          console.error(`Error getting cookie "${name}":`, e);
+        }
+        return defaultValue;
+      },
+      
+      // 删除Cookie
+      remove(name) {
+        document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+      }
+    };
+
     // 应用状态管理
     const AppState = {
       // 搜索引擎配置
@@ -638,28 +672,17 @@
       isPremium: false
     };
     
-    // 数据存储管理
+    // 数据存储管理 - 使用Cookie替代localStorage
     const StorageManager = {
       // 获取存储的数据
       getData(key, defaultValue = null) {
-        try {
-          const data = localStorage.getItem(key);
-          return data ? JSON.parse(data) : defaultValue;
-        } catch (e) {
-          console.error(`Error getting data for key "${key}":`, e);
-          return defaultValue;
-        }
+        return CookieManager.get(key, defaultValue);
       },
       
       // 设置存储的数据
       setData(key, value) {
-        try {
-          localStorage.setItem(key, JSON.stringify(value));
-          return true;
-        } catch (e) {
-          console.error(`Error setting data for key "${key}":`, e);
-          return false;
-        }
+        CookieManager.set(key, value);
+        return true;
       },
       
       // 获取用户设置
@@ -669,7 +692,8 @@
           blurIntensity: 10,
           secondaryPassword: null,
           deviceSerial: this.generateSerial(),
-          isPremium: false
+          isPremium: false,
+          customWallpaper: null
         });
       },
       
@@ -719,14 +743,24 @@
         return this.setData('lemon-start-cdks', cdks);
       },
       
-      // 生成设备序列号
+      // 生成设备序列号 - 永久保存
       generateSerial() {
+        // 先尝试从Cookie获取已存在的序列号
+        const existingSerial = CookieManager.get('lemon-device-serial');
+        if (existingSerial) {
+          return existingSerial;
+        }
+        
+        // 生成新的序列号
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
         let serial = '';
         for (let i = 0; i < 12; i++) {
           if (i > 0 && i % 4 === 0) serial += '-';
           serial += chars.charAt(Math.floor(Math.random() * chars.length));
         }
+        
+        // 永久保存序列号
+        CookieManager.set('lemon-device-serial', serial, 3650); // 保存10年
         return serial;
       },
       
@@ -1336,6 +1370,11 @@
       
       // 应用模糊强度
       document.documentElement.style.setProperty('--blur-intensity', `${settings.blurIntensity}px`);
+      
+      // 应用自定义壁纸
+      if (settings.customWallpaper) {
+        document.getElementById('wallpaper').src = settings.customWallpaper;
+      }
     }
     
     // 设置事件监听器
@@ -1881,7 +1920,7 @@
           
           // 清除本地存储中的自定义壁纸
           const settings = StorageManager.getSettings();
-          delete settings.customWallpaper;
+          settings.customWallpaper = null;
           StorageManager.saveSettings(settings);
           
           MessageManager.show('壁纸已重置', 'success');
